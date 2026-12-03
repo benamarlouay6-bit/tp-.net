@@ -1,0 +1,6 @@
+[
+  { "Id": 1, "Name": "Action" },
+  { "Id": 2, "Name": "Drame" },
+  { "Id": 3, "Name": "Comédie" },
+  { "Id": 4, "Name": "Science-fiction" }
+]

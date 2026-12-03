@@ -1,0 +1,15 @@
+@model Movie
+@{
+    ViewData["Title"] = "Ajouter un film";
+}
+
+<h1>Ajouter un film</h1>
+<form asp-action="Create" method="post">
+    <partial name="_MovieFields" />
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index">Retour à la liste</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

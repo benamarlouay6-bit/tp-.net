@@ -1,0 +1,36 @@
+@model IEnumerable<Movie>
+@{
+    ViewData["Title"] = "Liste des films";
+}
+
+<style>
+    .movie-list { max-width: 48rem; margin: 2rem auto; }
+    .movie-list th, .movie-list td { padding: .75rem; vertical-align: middle; }
+    .movie-thumbnail {
+        display: block;
+        width: 2.75rem;
+        aspect-ratio: 3 / 4;
+        border: 1px solid #dee2e6;
+        border-radius: .25rem;
+        background: #fff;
+    }
+</style>
+
+<section class="movie-list">
+    <h2>Liste des Films</h2>
+    <table class="table table-striped">
+        <thead>
+            <tr><th scope="col">ID</th><th scope="col">Nom</th><th scope="col">Image</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var movie in Model)
+            {
+                <tr>
+                    <td>@movie.Id</td>
+                    <td><a asp-action="Details" asp-route-id="@movie.Id">@movie.Name</a></td>
+                    <td><span class="movie-thumbnail" aria-hidden="true"></span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

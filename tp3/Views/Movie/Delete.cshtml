@@ -1,0 +1,37 @@
+@model tp2.Models.Movie
+
+@{
+    ViewData["Title"] = "Supprimer le film";
+}
+
+<h1>Supprimer le film</h1>
+
+<p>Confirmez-vous la suppression de ce film ?</p>
+<div>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Id)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Id)
+        </dd>
+        <dt class = "col-sm-2">
+            Nom
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+        <dt class = "col-sm-2">
+            Genre
+        </dt>
+        <dd class = "col-sm-10">
+            @Model.Genre?.Name
+        </dd>
+    </dl>
+    
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <input type="submit" value="Supprimer" class="btn btn-danger" />
+        <a asp-action="Index">Annuler</a>
+    </form>
+</div>

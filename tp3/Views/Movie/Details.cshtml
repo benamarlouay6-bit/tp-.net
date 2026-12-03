@@ -1,0 +1,94 @@
+@model MovieDetailsViewModel
+@{
+    ViewData["Title"] = "Détails du film";
+}
+
+<h1>Détails du film</h1>
+<dl>
+    <dt>ID</dt>
+    <dd>@Model.Movie.Id</dd>
+    <dt>Nom</dt>
+    <dd>@Model.Movie.Name</dd>
+    <dt>Genre</dt>
+    <dd>@Model.Movie.Genre?.Name</dd>
+    <dt>Disponibilité</dt>
+    <dd>@(Model.Movie.IsAvailable ? "Disponible" : "Indisponible")</dd>
+</dl>
+@if (TempData["RentalError"] is string rentalError)
+{
+    <div class="alert alert-danger" role="alert">@rentalError</div>
+}
+@if (Model.Movie.IsAvailable)
+{
+    <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post" class="mb-3">
+        <label for="customerId" class="form-label">Client</label>
+        <select id="customerId" name="customerId" asp-items="ViewBag.Customers" class="form-select mb-2" required>
+            <option value="">Choisir un client</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Louer</button>
+    </form>
+}
+<h2>Avis des clients</h2>
+@if (Model.ReviewsUnavailable)
+{
+    <p class="alert alert-warning">Les avis sont temporairement indisponibles.</p>
+}
+else if (Model.AverageRating is double average)
+{
+    <p>Note moyenne : @average.ToString("0.0") / 5</p>
+    <ul class="list-group mb-3">
+        @foreach (var review in Model.Reviews)
+        {
+            <li class="list-group-item">
+                <strong>@review.Rating / 5</strong>
+                @if (review.Spoiler == true)
+                {
+                    <details><summary>Afficher le commentaire avec spoiler</summary><p>@review.Comment</p></details>
+                }
+                else if (review.Comment is not null)
+                {
+                    <p>@review.Comment</p>
+                }
+                @if (review.Tags is { Length: > 0 })
+                {
+                    <small>@string.Join(", ", review.Tags)</small>
+                }
+                @if (review.Language is not null)
+                {
+                    <small>Langue : @review.Language</small>
+                }
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>Aucun avis pour ce film.</p>
+}
+
+<h3>Donner un avis</h3>
+<form asp-action="AddReview" asp-route-id="@Model.Movie.Id" method="post" class="mb-3">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Review.Rating" class="form-label">Note sur 5</label>
+        <input asp-for="Review.Rating" min="1" max="5" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Review.Comment" class="form-label">Commentaire</label>
+        <textarea asp-for="Review.Comment" class="form-control"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Review.Tags" class="form-label">Étiquettes séparées par des virgules</label>
+        <input asp-for="Review.Tags" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Review.Language" class="form-label">Langue</label>
+        <input asp-for="Review.Language" class="form-control" />
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Review.Spoiler" class="form-check-input" />
+        <label asp-for="Review.Spoiler" class="form-check-label">Contient un spoiler</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Publier l’avis</button>
+</form>
+<a asp-action="Index">Retour à la liste</a>
