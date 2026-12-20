@@ -10,7 +10,7 @@ using tp2.Data;
 
 namespace tp2.Migrations.Catalog
 {
-    [DbContext(typeof(ApplicationDbContext))]
+    [DbContext(typeof(CatalogDbContext))]
     [Migration("20261130104122_CatalogV2")]
     partial class CatalogV2
     {

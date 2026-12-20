@@ -10,7 +10,7 @@ using tp2.Data;
 
 namespace tp2.Migrations.Catalog
 {
-    [DbContext(typeof(ApplicationDbContext))]
+    [DbContext(typeof(CatalogDbContext))]
     [Migration("20261130114908_SeedCatalog")]
     partial class SeedCatalog
     {

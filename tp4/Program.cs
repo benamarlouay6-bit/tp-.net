@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
 using tp2.Data;
+using tp2.Repositories;
 using tp2.Models;
 using tp2.Services;
 
@@ -11,7 +12,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<RentalService>();
 builder.Services.AddScoped<RentalRepository>();
 builder.Services.AddScoped<MovieReviewRepository>();
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<CatalogDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddDbContext<RentalDbContext>(options =>

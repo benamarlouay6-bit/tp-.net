@@ -7,9 +7,9 @@ namespace tp2.Controllers;
 
 public class GenreController : Controller
 {
-    private readonly ApplicationDbContext _db;
+    private readonly CatalogDbContext _db;
 
-    public GenreController(ApplicationDbContext db) => _db = db;
+    public GenreController(CatalogDbContext db) => _db = db;
 
     public async Task<IActionResult> Index()
         => View(await _db.Genres.AsNoTracking().ToListAsync());

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using tp2.Models;
 
-namespace tp2.Models;
+namespace tp2.ViewModels;
 
 public class MovieDetailsViewModel
 {

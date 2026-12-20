@@ -1,9 +1,10 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using tp2.Data;
 
-namespace tp2.Data;
+namespace tp2.Repositories;
 
-public class RentalRepository(ApplicationDbContext catalog, RentalDbContext rentals, ILogger<RentalRepository> logger)
+public class RentalRepository(CatalogDbContext catalog, RentalDbContext rentals, ILogger<RentalRepository> logger)
 {
     public async Task<RentalWriteResult> TryCreateAsync(int movieId, int customerId)
     {

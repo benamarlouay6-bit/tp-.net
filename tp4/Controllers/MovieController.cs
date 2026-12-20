@@ -4,19 +4,21 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
 using tp2.Data;
+using tp2.Repositories;
 using tp2.Models;
 using tp2.Services;
+using tp2.ViewModels;
 
 namespace tp2.Controllers;
 
 public class MovieController : Controller
 {
-    private readonly ApplicationDbContext _db;
+    private readonly CatalogDbContext _db;
     private readonly RentalDbContext _rentals;
     private readonly RentalService _rentalService;
     private readonly MovieReviewRepository _reviews;
 
-    public MovieController(ApplicationDbContext db, RentalDbContext rentals, RentalService rentalService,
+    public MovieController(CatalogDbContext db, RentalDbContext rentals, RentalService rentalService,
         MovieReviewRepository reviews)
     {
         _db = db;

@@ -1,7 +1,7 @@
 using MongoDB.Driver;
 using tp2.Models;
 
-namespace tp2.Data;
+namespace tp2.Repositories;
 
 public class MovieReviewRepository(IMongoCollection<MovieReview> reviews)
 {

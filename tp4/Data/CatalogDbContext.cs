@@ -4,9 +4,9 @@ using tp2.Models;
 
 namespace tp2.Data;
 
-public class ApplicationDbContext : DbContext
+public class CatalogDbContext : DbContext
 {
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+    public CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         : base(options)
     {
     }
