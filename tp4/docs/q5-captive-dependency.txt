@@ -1,0 +1,1 @@
+Unhandled exception. System.AggregateException: Some services are not able to be constructed (Error while validating the service descriptor 'ServiceType: tp2.Services.IMovieService Lifetime: Singleton ImplementationType: tp2.Services.MovieService': Cannot consume scoped service 'tp2.Repositories.IMovieRepository' from singleton 'tp2.Services.IMovieService'.)

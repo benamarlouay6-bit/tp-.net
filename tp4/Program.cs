@@ -7,6 +7,14 @@ using tp2.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// I.7 : on force la validation des durées de vie dans tous les environnements
+// (un singleton qui capture un service scoped fait échouer le démarrage).
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IRentalService, RentalService>();
@@ -15,7 +23,7 @@ builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IMovieService, MovieService>(); // Q5 : jamais Singleton (captive dependency)
 builder.Services.AddScoped<IGenreService, GenreService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddDbContext<CatalogDbContext>(options =>
