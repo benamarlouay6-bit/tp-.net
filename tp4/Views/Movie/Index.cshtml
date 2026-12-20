@@ -10,7 +10,10 @@
 }
 
 <h1>Liste des films</h1>
-<p><a asp-action="Create">Ajouter un film</a></p>
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create">Ajouter un film</a></p>
+}
 
 @if (Model.Count == 0)
 {
@@ -41,8 +44,11 @@ else
                     <td><a asp-action="Details" asp-route-id="@movie.Id">@movie.Name</a></td>
                     <td>@movie.Genre?.Name</td>
                     <td>
-                        <a asp-action="Edit" asp-route-id="@movie.Id">Modifier</a>
-                        <a asp-action="Delete" asp-route-id="@movie.Id">Supprimer</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@movie.Id">Modifier</a>
+                            <a asp-action="Delete" asp-route-id="@movie.Id">Supprimer</a>
+                        }
                     </td>
                 </tr>
             }

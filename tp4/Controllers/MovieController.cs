@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MongoDB.Driver;
+using tp2.Data;
 using tp2.Models;
 using tp2.Repositories;
 using tp2.Services;
@@ -10,12 +12,15 @@ using tp2.ViewModels;
 namespace tp2.Controllers;
 
 // Controller → Service → Repository → DbContext : aucun DbContext n'est référencé ici.
+// II.4 : lecture anonyme, gestion du catalogue réservée au rôle Admin.
+[Authorize(Roles = IdentitySeeder.AdminRole)]
 public class MovieController(
     IMovieService movieService,
     ICustomerService customerService,
     IRentalService rentalService,
     IReviewRepository reviews) : Controller
 {
+    [AllowAnonymous]
     public async Task<IActionResult> Index(string sortOrder = "id", int page = 1, int pageSize = 5)
     {
         var result = await movieService.GetPagedAsync(sortOrder, page, pageSize);
@@ -27,6 +32,7 @@ public class MovieController(
     }
 
     // I.4 : films d'un genre choisi par l'utilisateur (+ disponibles, triés, paginés).
+    [AllowAnonymous]
     public async Task<IActionResult> ParGenre(int? genreId, bool onlyAvailable = false,
         string sortOrder = "name", int page = 1, int pageSize = 5)
     {
@@ -52,9 +58,11 @@ public class MovieController(
         });
     }
 
+    [AllowAnonymous]
     public Task<IActionResult> Details(int id) => ShowDetailsAsync(id, new MovieReviewInput());
 
     [HttpPost]
+    [Authorize] // tout utilisateur connecté peut donner un avis
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddReview(int id, [Bind(Prefix = "Review")] MovieReviewInput input)
     {

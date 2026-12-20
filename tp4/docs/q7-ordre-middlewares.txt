@@ -1,0 +1,4 @@
+Test Q7 : UseAuthorization() placé AVANT UseAuthentication(), admin connecté :
+admin login (302, '/')
+admin /Genre/Create (302, 'http://localhost:5099/Identity/Account/Login?ReturnUrl=%2FGenre%2FCreate')
+admin /Movie shows Ajouter? True True

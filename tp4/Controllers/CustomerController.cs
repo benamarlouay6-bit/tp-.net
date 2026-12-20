@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using tp2.Data;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using tp2.Models;
 using tp2.Services;
 
 namespace tp2.Controllers;
 
+[Authorize(Roles = IdentitySeeder.AdminRole)]
 public class CustomerController(ICustomerService customerService) : Controller
 {
     public async Task<IActionResult> Index() => View(await customerService.GetAllAsync());

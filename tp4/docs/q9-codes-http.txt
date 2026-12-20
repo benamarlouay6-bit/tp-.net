@@ -1,0 +1,8 @@
+Test Q9 (application lancée, requêtes sans suivre les redirections) :
+anon   GET /Genre/Create       -> 302 Location: /Identity/Account/Login?ReturnUrl=%2FGenre%2FCreate        (challenge)
+anon   GET /UserManagement     -> 302 Location: /Identity/Account/Login?ReturnUrl=%2FUserManagement
+client GET /Genre/Create       -> 302 Location: /Identity/Account/AccessDenied?ReturnUrl=%2FGenre%2FCreate (forbid)
+client GET /UserManagement     -> 302 Location: /Identity/Account/AccessDenied?ReturnUrl=%2FUserManagement
+admin  GET /Genre/Create       -> 200
+admin  GET /UserManagement     -> 200 (admin@cinema.local Tunis / client1@test.tn Sfax / sara@test.tn Sousse)
+anon   GET /Movie              -> 200 (AllowAnonymous)

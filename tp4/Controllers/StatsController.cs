@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using tp2.Data;
 using tp2.Services;
 
 namespace tp2.Controllers;
 
 // Page de démonstration des requêtes LINQ avancées (I.5).
+[Authorize(Roles = IdentitySeeder.AdminRole)]
 public class StatsController(IMovieService movieService, IRentalService rentalService) : Controller
 {
     public async Task<IActionResult> Index(string? keyword, int? genreId, bool onlyAvailable = false, int customerId = 1)
