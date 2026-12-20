@@ -16,10 +16,10 @@ public class MovieController : Controller
     private readonly CatalogDbContext _db;
     private readonly RentalDbContext _rentals;
     private readonly RentalService _rentalService;
-    private readonly MovieReviewRepository _reviews;
+    private readonly IReviewRepository _reviews;
 
     public MovieController(CatalogDbContext db, RentalDbContext rentals, RentalService rentalService,
-        MovieReviewRepository reviews)
+        IReviewRepository reviews)
     {
         _db = db;
         _rentals = rentals;

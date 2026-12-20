@@ -3,7 +3,7 @@ using tp2.Models;
 
 namespace tp2.Repositories;
 
-public class MovieReviewRepository(IMongoCollection<MovieReview> reviews)
+public class ReviewRepository(IMongoCollection<MovieReview> reviews) : IReviewRepository
 {
     public async Task<List<MovieReview>> GetByMovieAsync(int movieId, CancellationToken cancellationToken)
         => await reviews.Find(review => review.MovieId == movieId)
