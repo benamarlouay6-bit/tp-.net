@@ -1,0 +1,28 @@
+﻿Tables de CinemaIdentityDb_Tp4 :
+  dbo.__EFMigrationsHistory
+  identity.AspNetRoleClaims
+  identity.AspNetRoles
+  identity.AspNetUserClaims
+  identity.AspNetUserLogins
+  identity.AspNetUserRoles
+  identity.AspNetUsers
+  identity.AspNetUserTokens
+
+Colonnes de identity.AspNetUsers :
+  Id nvarchar(450) NO
+  City nvarchar(100) YES
+  CustomerId int YES
+  UserName nvarchar(256) YES
+  NormalizedUserName nvarchar(256) YES
+  Email nvarchar(256) YES
+  NormalizedEmail nvarchar(256) YES
+  EmailConfirmed bit NO
+  PasswordHash nvarchar(-1) YES
+  SecurityStamp nvarchar(-1) YES
+  ConcurrencyStamp nvarchar(-1) YES
+  PhoneNumber nvarchar(-1) YES
+  PhoneNumberConfirmed bit NO
+  TwoFactorEnabled bit NO
+  LockoutEnd datetimeoffset YES
+  LockoutEnabled bit NO
+  AccessFailedCount int NO
