@@ -27,6 +27,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IMovieService, MovieService>(); // Q5 : jamais Singleton (captive dependency)
 builder.Services.AddScoped<IGenreService, GenreService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<ICustomerAccountService, CustomerAccountService>();
 builder.Services.AddDbContext<CatalogDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));

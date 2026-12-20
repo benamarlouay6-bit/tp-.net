@@ -30,13 +30,15 @@ namespace tp2.Areas.Identity.Pages.Account
         private readonly IUserEmailStore<ApplicationUser> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
         private readonly IEmailSender _emailSender;
+        private readonly tp2.Services.ICustomerAccountService _customerAccounts;
 
         public RegisterModel(
             UserManager<ApplicationUser> userManager,
             IUserStore<ApplicationUser> userStore,
             SignInManager<ApplicationUser> signInManager,
             ILogger<RegisterModel> logger,
-            IEmailSender emailSender)
+            IEmailSender emailSender,
+            tp2.Services.ICustomerAccountService customerAccounts)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -44,6 +46,7 @@ namespace tp2.Areas.Identity.Pages.Account
             _signInManager = signInManager;
             _logger = logger;
             _emailSender = emailSender;
+            _customerAccounts = customerAccounts;
         }
 
         /// <summary>
@@ -85,6 +88,11 @@ namespace tp2.Areas.Identity.Pages.Account
             [StringLength(100)]
             [Display(Name = "Ville")]
             public string City { get; set; }
+
+            // TP4 II.2 : nom du client (facultatif, sinon l'e-mail est utilisé).
+            [StringLength(100)]
+            [Display(Name = "Nom complet")]
+            public string FullName { get; set; }
 
             /// <summary>
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
@@ -129,6 +137,18 @@ namespace tp2.Areas.Identity.Pages.Account
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User created a new account with password.");
+
+                    // TP4 II.2 / Q8 : création du Customer dans RentalDb (autre base).
+                    // Si elle échoue, le compte reste valide et le Customer sera créé
+                    // paresseusement à la première location (EnsureCustomerAsync est idempotent).
+                    try
+                    {
+                        await _customerAccounts.EnsureCustomerAsync(user, Input.FullName);
+                    }
+                    catch (Exception exception)
+                    {
+                        _logger.LogWarning(exception, "Customer non créé à l'inscription ; création différée à la première location.");
+                    }
 
                     var userId = await _userManager.GetUserIdAsync(user);
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
