@@ -66,6 +66,12 @@ builder.Services.AddSingleton<IMongoCollection<MovieReview>>(services =>
 
 var app = builder.Build();
 
+// II.3 : rôles et compte administrateur (mot de passe lu depuis User Secrets).
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider);
+}
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

@@ -138,6 +138,9 @@ namespace tp2.Areas.Identity.Pages.Account
                 {
                     _logger.LogInformation("User created a new account with password.");
 
+                    // TP4 II.3 : tout nouvel inscrit reçoit le rôle Customer.
+                    await _userManager.AddToRoleAsync(user, tp2.Data.IdentitySeeder.CustomerRole);
+
                     // TP4 II.2 / Q8 : création du Customer dans RentalDb (autre base).
                     // Si elle échoue, le compte reste valide et le Customer sera créé
                     // paresseusement à la première location (EnsureCustomerAsync est idempotent).
