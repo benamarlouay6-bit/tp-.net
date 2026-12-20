@@ -1,0 +1,16 @@
+Partie III — trace du scénario (requêtes HTTP réelles sur l'application, redirections non suivies) :
+
+1. Anonyme GET /Movie -> 200 ; films : Inception, Gladiator, Interstellar ; lien « Mes locations » présent : False
+2. Anonyme GET /Rental/MesLocations -> 302 Location: http://localhost:5099/Identity/Account/Login?ReturnUrl=%2FRental%2FMesLocations
+3. Inscription nour@test.tn (ville Bizerte) -> 302 Location: /
+4. Client ouvre Interstellar : Disponible
+   POST /Rental/Louer/3 -> 302 Location: /Rental/MesLocations
+   Mes locations : Mes locations Location enregistrée. # Film Date 5 Interstellar 20/12/2026 20:58 Détails
+   Interstellar est maintenant : Indisponible
+5. Même client re-POST /Rental/Louer/3 -> 302 Location: /Movie/Details/3
+   Message affiché : Ce film est déjà loué : il n’est plus disponible.
+6. Client GET /Genre/Create -> 302 Location: http://localhost:5099/Identity/Account/AccessDenied?ReturnUrl=%2FGenre%2FCreate
+7. Admin POST /Genre/Create (Documentaire) -> 302 Location: /Genre
+   Genres : Genres Ajouter un genre Id Name 1 Action 3 Comédie 5 Documentaire 2 Drame 4 Science-fiction
+8. Admin GET /UserManagement -> 200 : Utilisateurs E-mail Ville Client Rôles admin@cinema.local Tunis Admin client1@test.tn Sfax 4 Customer nour@test.tn Bizerte 5 Customer sara@test.tn Sousse 3
+
