@@ -30,6 +30,9 @@
 <h2>8. Genres supprimables</h2>
 <ul>@foreach (var c in canDelete) { <li>@c.Genre : @(c.CanDelete ? "oui" : "non")</li> }</ul>
 
+<h2>I.6 Historique des locations du client @ViewBag.CustomerId (deux contextes)</h2>
+<ul>@foreach (var h in (List<RentalHistoryItemVm>)ViewBag.History) { <li>@h.MovieTitle — @h.RentedAt</li> }</ul>
+
 <h2>9. 3 dernières locations du client @ViewBag.CustomerId</h2>
 <ul>@foreach (var r in lastRentals) { <li>Location #@r.Id — film @r.MovieId — @r.RentedAt</li> }</ul>
 

@@ -7,6 +7,9 @@ public interface IRentalService
 {
     Task<string?> RentAsync(int movieId, int customerId);
 
+    // I.6 — service qui traverse deux contextes
+    Task<List<RentalHistoryItemVm>> GetRentalHistoryAsync(int customerId);
+
     // I.5 — requêtes LINQ avancées
     Task<List<Rental>> GetLastRentalsAsync(int customerId, int n);           // 9. OrderByDescending, Take
     Task<List<MovieRentalCountVm>> GetMostRentedMoviesAsync(int top);        // 10. GroupBy, agrégation, Take

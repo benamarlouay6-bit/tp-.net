@@ -24,6 +24,39 @@ public class RentalService(
         };
     }
 
+    // I.6 — Rental (RentalDbContext) et Movie (CatalogDbContext) sont dans deux bases :
+    // pas de JOIN SQL possible. Stratégie en DEUX requêtes (pas N+1) :
+    //   1) les locations du client (RentalDb) ;
+    //   2) UNE seule requête catalogue « WHERE Id IN (...) » pour tous les titres ;
+    //   puis la jointure est faite en mémoire via un dictionnaire.
+    public async Task<List<RentalHistoryItemVm>> GetRentalHistoryAsync(int customerId)
+    {
+        var customerRentals = await rentals.Query().AsNoTracking()
+            .Where(rental => rental.CustomerId == customerId)
+            .OrderByDescending(rental => rental.RentedAt)
+            .Select(rental => new { rental.Id, rental.MovieId, rental.RentedAt })
+            .ToListAsync();
+
+        var movieIds = customerRentals.Select(rental => rental.MovieId).Distinct().ToList();
+        var titles = await movies.Query().AsNoTracking()
+            .Where(movie => movieIds.Contains(movie.Id))
+            .Select(movie => new { movie.Id, movie.Name })
+            .ToDictionaryAsync(movie => movie.Id, movie => movie.Name);
+
+        return customerRentals
+            .Select(rental => new RentalHistoryItemVm(rental.Id, rental.MovieId,
+                titles.GetValueOrDefault(rental.MovieId, "(film supprimé)"), rental.RentedAt))
+            .ToList();
+    }
+
+    /// <summary>Q4 : version naïve (join entre deux contextes) — lève une exception, gardée pour démonstration.</summary>
+    public Task<List<RentalHistoryItemVm>> GetRentalHistoryWithCrossContextJoinAsync(int customerId)
+        => rentals.Query()
+            .Where(rental => rental.CustomerId == customerId)
+            .Join(movies.Query(), rental => rental.MovieId, movie => movie.Id,
+                (rental, movie) => new RentalHistoryItemVm(rental.Id, movie.Id, movie.Name, rental.RentedAt))
+            .ToListAsync();
+
     // 9. Les n dernières locations d'un client.
     public Task<List<Rental>> GetLastRentalsAsync(int customerId, int n)
         => rentals.Query().AsNoTracking()

@@ -17,11 +17,26 @@ public class StatsController(IMovieService movieService, IRentalService rentalSe
             canDelete.Add((genre.Name, await movieService.CanDeleteGenreAsync(genre.Id)));
         ViewBag.CanDelete = canDelete;
         ViewBag.CustomerId = customerId;
+        ViewBag.History = await rentalService.GetRentalHistoryAsync(customerId);
         ViewBag.LastRentals = await rentalService.GetLastRentalsAsync(customerId, 3);
         ViewBag.MostRented = await rentalService.GetMostRentedMoviesAsync(5);
         ViewBag.NeverRented = await rentalService.GetNeverRentedMoviesAsync();
         ViewBag.Average = await rentalService.GetAverageRentalsPerCustomerAsync();
         return View();
+    }
+
+    // Q4 : démonstration de l'échec d'un join entre deux DbContext.
+    public async Task<IActionResult> CrossJoin(int customerId = 1)
+    {
+        try
+        {
+            await ((RentalService)rentalService).GetRentalHistoryWithCrossContextJoinAsync(customerId);
+            return Content("Aucune erreur");
+        }
+        catch (InvalidOperationException exception)
+        {
+            return Content($"{exception.GetType().Name}: {exception.Message}");
+        }
     }
 
     // Requête n°4 : SQL généré (ToQueryString) — version différée vs ToList() trop tôt.
