@@ -1,21 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using tp2.Data;
 using tp2.Models;
+using tp2.Services;
 
 namespace tp2.Controllers;
 
-public class CustomerController(RentalDbContext db) : Controller
+public class CustomerController(ICustomerService customerService) : Controller
 {
-    public async Task<IActionResult> Index()
-    {
-        var customers = await db.Customers.AsNoTracking()
-            .Include(customer => customer.MembershipType)
-            .OrderBy(customer => customer.Name)
-            .ToListAsync();
-        return View(customers);
-    }
+    public async Task<IActionResult> Index() => View(await customerService.GetAllAsync());
 
     public async Task<IActionResult> Create()
     {
@@ -27,7 +19,7 @@ public class CustomerController(RentalDbContext db) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name,Email,MembershipTypeId")] Customer customer)
     {
-        if (ModelState.IsValid && !await db.MembershipTypes.AnyAsync(type => type.Id == customer.MembershipTypeId))
+        if (ModelState.IsValid && !await customerService.MembershipTypeExistsAsync(customer.MembershipTypeId))
         {
             ModelState.AddModelError(nameof(Customer.MembershipTypeId), "Sélectionnez un type d’abonnement valide.");
         }
@@ -42,16 +34,15 @@ public class CustomerController(RentalDbContext db) : Controller
             return View(customer);
         }
 
-        db.Customers.Add(customer);
-        await db.SaveChangesAsync();
+        await customerService.CreateAsync(customer);
         return RedirectToAction(nameof(Index));
     }
 
     private async Task LoadMembershipsAsync()
     {
-        ViewBag.Memberships = await db.MembershipTypes.AsNoTracking()
-            .OrderBy(type => type.Name)
+        var types = await customerService.GetMembershipTypesAsync();
+        ViewBag.Memberships = types
             .Select(type => new SelectListItem { Text = type.Name, Value = type.Id.ToString() })
-            .ToListAsync();
+            .ToList();
     }
 }

@@ -1,18 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using tp2.Data;
 using tp2.Models;
+using tp2.Services;
 
 namespace tp2.Controllers;
 
-public class GenreController : Controller
+public class GenreController(IGenreService genreService) : Controller
 {
-    private readonly CatalogDbContext _db;
-
-    public GenreController(CatalogDbContext db) => _db = db;
-
-    public async Task<IActionResult> Index()
-        => View(await _db.Genres.AsNoTracking().ToListAsync());
+    public async Task<IActionResult> Index() => View(await genreService.GetAllAsync());
 
     public IActionResult Create() => View();
 
@@ -23,8 +17,7 @@ public class GenreController : Controller
         if (!ModelState.IsValid)
             return View(genre);
 
-        _db.Genres.Add(genre);
-        await _db.SaveChangesAsync();
+        await genreService.CreateAsync(genre);
         return RedirectToAction(nameof(Index));
     }
 }
