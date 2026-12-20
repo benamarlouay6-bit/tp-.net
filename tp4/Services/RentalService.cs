@@ -6,22 +6,62 @@ using tp2.ViewModels;
 namespace tp2.Services;
 
 public class RentalService(
-    RentalRepository rentalWriter,
     IGenericRepository<Rental> rentals,
     IGenericRepository<Customer> customers,
-    IMovieRepository movies) : IRentalService
+    IMovieRepository movies,
+    IUnitOfWork unitOfWork,
+    ILogger<RentalService> logger) : IRentalService
 {
-    public async Task<string?> RentAsync(int movieId, int customerId)
+    // II.5 — Louer : vérifier le film, le passer indisponible (CatalogDb) puis créer la location (RentalDb).
+    public async Task<RentOutcome> RentAsync(int movieId, int customerId)
     {
-        var result = await rentalWriter.TryCreateAsync(movieId, customerId);
-        return result switch
+        var movie = await movies.GetByIdAsync(movieId); // entité suivie
+        if (movie is null)
+            return RentOutcome.MovieNotFound;
+        if (!movie.IsAvailable)
+            return RentOutcome.MovieUnavailable;
+
+        // 1) Le catalogue d'abord : c'est l'écriture qui sert de verrou (voir Q10).
+        movie.IsAvailable = false;
+        try
         {
-            RentalWriteResult.Success => null,
-            RentalWriteResult.IncompatibleDatabases => "Les deux bases doivent être sur la même instance SQL Server pour enregistrer la location.",
-            RentalWriteResult.MovieUnavailable => "Ce film n’est plus disponible.",
-            RentalWriteResult.CustomerNotFound => "Sélectionnez un client valide.",
-            _ => "La location n’a pas pu être enregistrée. Actualisez la fiche du film avant de réessayer."
-        };
+            await unitOfWork.SaveCatalogChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Un autre client a modifié le film entre notre lecture et notre écriture.
+            logger.LogWarning("Conflit de concurrence sur le film {MovieId}.", movieId);
+            return RentOutcome.ConcurrencyConflict;
+        }
+
+        // 2) Puis la location. En cas d'échec : compensation (le film redevient disponible).
+        try
+        {
+            await rentals.AddAsync(new Rental { MovieId = movieId, CustomerId = customerId, RentedAt = DateTime.UtcNow });
+            await unitOfWork.SaveRentalChangesAsync();
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Location non enregistrée, compensation sur le film {MovieId}.", movieId);
+            movie.IsAvailable = true;
+            await unitOfWork.SaveCatalogChangesAsync();
+            throw;
+        }
+
+        return RentOutcome.Success;
+    }
+
+    // Q11 — VERSION VULNÉRABLE (IDOR) : aucune vérification du propriétaire.
+    public async Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId)
+    {
+        var rental = await rentals.Query().AsNoTracking()
+            .Include(r => r.Customer)
+            .SingleOrDefaultAsync(r => r.Id == rentalId);
+        if (rental is null)
+            return null;
+        var title = await movies.Query().Where(m => m.Id == rental.MovieId).Select(m => m.Name).SingleOrDefaultAsync();
+        return new RentalDetailsVm(rental.Id, rental.CustomerId, rental.Customer?.Name ?? "", rental.MovieId,
+            title ?? "(film supprimé)", rental.RentedAt);
     }
 
     // I.6 — Rental (RentalDbContext) et Movie (CatalogDbContext) sont dans deux bases :

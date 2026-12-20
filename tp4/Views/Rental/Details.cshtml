@@ -1,0 +1,11 @@
+@model tp2.ViewModels.RentalDetailsVm
+@{
+    ViewData["Title"] = "Détails de la location";
+}
+<h1>Location #@Model.RentalId</h1>
+<dl>
+    <dt>Client</dt><dd id="customer">@Model.CustomerName (#@Model.CustomerId)</dd>
+    <dt>Film</dt><dd>@Model.MovieTitle</dd>
+    <dt>Date</dt><dd>@Model.RentedAt.ToLocalTime().ToString("g")</dd>
+</dl>
+<a asp-action="MesLocations">Retour à mes locations</a>

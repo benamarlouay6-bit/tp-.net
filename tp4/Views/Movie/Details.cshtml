@@ -20,13 +20,17 @@
 }
 @if (Model.Movie.IsAvailable)
 {
-    <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post" class="mb-3">
-        <label for="customerId" class="form-label">Client</label>
-        <select id="customerId" name="customerId" asp-items="ViewBag.Customers" class="form-select mb-2" required>
-            <option value="">Choisir un client</option>
-        </select>
-        <button type="submit" class="btn btn-primary">Louer</button>
-    </form>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form action="/Rental/Louer/@Model.Movie.Id" method="post" class="mb-3">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary">Louer</button>
+        </form>
+    }
+    else
+    {
+        <p><a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Connectez-vous</a> pour louer ce film.</p>
+    }
 }
 <h2>Avis des clients</h2>
 @if (Model.ReviewsUnavailable)

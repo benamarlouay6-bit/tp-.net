@@ -1,0 +1,9 @@
+Q11 AVANT correction — sara@test.tn lit les locations des autres :
+login client1 (302, '/')
+louer (302, '/Rental/MesLocations')
+mes locations client1: Mes locations Location enregistrée. # Film Date 4 Gladiator 20/12/2026 20:57 Détails
+['4']
+login sara (302, '/')
+mes locations sara: Mes locations Vous n’avez encore loué aucun film.
+sara GET /Rental/Details/4 200 Location #4 Client Client Un (#4) Film Gladiator Date 20/12/2026 20:57 Retour à mes locations
+sara GET /Rental/Details/1 200 Location #1 Client Amal Ben Salah (#1) Film Inception Date 01/12/2026 01:00 Retour à mes locations

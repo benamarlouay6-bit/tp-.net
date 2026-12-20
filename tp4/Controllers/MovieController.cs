@@ -16,8 +16,6 @@ namespace tp2.Controllers;
 [Authorize(Roles = IdentitySeeder.AdminRole)]
 public class MovieController(
     IMovieService movieService,
-    ICustomerService customerService,
-    IRentalService rentalService,
     IReviewRepository reviews) : Controller
 {
     [AllowAnonymous]
@@ -102,12 +100,6 @@ public class MovieController(
         if (movie is null)
             return NotFound();
 
-        if (movie.IsAvailable)
-        {
-            var customers = await customerService.GetAllAsync();
-            ViewBag.Customers = new SelectList(customers, nameof(Customer.Id), nameof(Customer.Name));
-        }
-
         List<MovieReview> movieReviews = [];
         var reviewsUnavailable = false;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(HttpContext.RequestAborted);
@@ -135,19 +127,6 @@ public class MovieController(
         => exception is MongoException or TimeoutException
             || (exception is OperationCanceledException && timeout.IsCancellationRequested
                 && !HttpContext.RequestAborted.IsCancellationRequested);
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Rent(int id, int customerId)
-    {
-        var error = customerId <= 0
-            ? "Sélectionnez un client valide."
-            : await rentalService.RentAsync(id, customerId);
-        if (error is not null)
-            TempData["RentalError"] = error;
-
-        return RedirectToAction(nameof(Details), new { id });
-    }
 
     public async Task<IActionResult> Create()
     {

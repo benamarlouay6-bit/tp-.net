@@ -1,0 +1,5 @@
+Q10 AVANT protection (sans RowVersion) â€” GET /Stats/Concurrency?movieId=3 :
+t1 Client A lit le film : IsAvailable = True
+t2 Client B lit le film : IsAvailable = True
+t3 Client A enregistre IsAvailable = false : OK (location A créée)
+t4 Client B enregistre IsAvailable = false : OK (location B créée) => FILM LOUÉ DEUX FOIS

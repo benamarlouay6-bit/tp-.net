@@ -7,7 +7,8 @@ namespace tp2.Controllers;
 
 // Page de démonstration des requêtes LINQ avancées (I.5).
 [Authorize(Roles = IdentitySeeder.AdminRole)]
-public class StatsController(IMovieService movieService, IRentalService rentalService) : Controller
+public class StatsController(IMovieService movieService, IRentalService rentalService,
+    ConcurrencyDemoService concurrencyDemo) : Controller
 {
     public async Task<IActionResult> Index(string? keyword, int? genreId, bool onlyAvailable = false, int customerId = 1)
     {
@@ -27,6 +28,10 @@ public class StatsController(IMovieService movieService, IRentalService rentalSe
         ViewBag.Average = await rentalService.GetAverageRentalsPerCustomerAsync();
         return View();
     }
+
+    // Q10 : simulation de deux locations simultanées du même film.
+    public async Task<IActionResult> Concurrency(int movieId = 3)
+        => Content(string.Join(Environment.NewLine, await concurrencyDemo.RunAsync(movieId)));
 
     // Q4 : démonstration de l'échec d'un join entre deux DbContext.
     public async Task<IActionResult> CrossJoin(int customerId = 1)

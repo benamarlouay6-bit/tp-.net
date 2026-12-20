@@ -5,7 +5,9 @@ namespace tp2.Services;
 
 public interface IRentalService
 {
-    Task<string?> RentAsync(int movieId, int customerId);
+    // II.5 — louer un film
+    Task<RentOutcome> RentAsync(int movieId, int customerId);
+    Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId);
 
     // I.6 — service qui traverse deux contextes
     Task<List<RentalHistoryItemVm>> GetRentalHistoryAsync(int customerId);
