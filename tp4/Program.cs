@@ -9,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddScoped<RentalService>();
+builder.Services.AddScoped<IRentalService, RentalService>();
 builder.Services.AddScoped<RentalRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();

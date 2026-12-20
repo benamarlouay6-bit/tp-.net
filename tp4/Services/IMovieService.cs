@@ -11,6 +11,13 @@ public interface IMovieService
     Task<List<Movie>> GetByGenreIdAsync(int genreId);                     // 3. par GenreId (repository spécifique)
     Task<PagedResult<Movie>> GetAvailableByGenrePagedAsync(int genreId, string sortOrder, int page, int pageSize); // 4.
 
+    // I.5 — requêtes LINQ avancées
+    Task<List<MovieListItemVm>> GetMovieListAsync();                                   // 5. Select
+    Task<List<GenreCountVm>> GetMovieCountByGenreAsync();                              // 6. GroupBy, Count, OrderByDescending
+    Task<List<MovieListItemVm>> SearchAsync(string? keyword, int? genreId, bool onlyAvailable); // 7. Where chaîné
+    Task<bool> CanDeleteGenreAsync(int genreId);                                       // 8. Any / All
+    SqlComparisonVm GetAvailableByGenreSql(int genreId, string sortOrder, int page, int pageSize); // ToQueryString
+
     // Catalogue (CRUD utilisé par MovieController)
     Task<PagedResult<Movie>> GetPagedAsync(string sortOrder, int page, int pageSize);
     Task<Movie?> GetDetailsAsync(int id);

@@ -1,0 +1,20 @@
+Requête n°4 : SQL généré par ToQueryString()
+Exécution différée (Where / OrderBy / Skip / Take traduits)
+DECLARE @genreId int = 4;
+DECLARE @p int = 4;
+DECLARE @p0 int = 2;
+
+SELECT [m0].[Id], [m0].[GenreId], [m0].[IsAvailable], [m0].[Name], [g].[Id], [g].[Name]
+FROM (
+    SELECT [m].[Id], [m].[GenreId], [m].[IsAvailable], [m].[Name]
+    FROM [Movies] AS [m]
+    WHERE [m].[IsAvailable] = CAST(1 AS bit) AND [m].[GenreId] = @genreId
+    ORDER BY [m].[Name], [m].[Id]
+    OFFSET @p ROWS FETCH NEXT @p0 ROWS ONLY
+) AS [m0]
+INNER JOIN [Genres] AS [g] ON [m0].[GenreId] = [g].[Id]
+ORDER BY [m0].[Name], [m0].[Id]
+ToList() placé trop tôt (tout le reste est fait en mémoire)
+SELECT [m].[Id], [m].[GenreId], [m].[IsAvailable], [m].[Name], [g].[Id], [g].[Name]
+FROM [Movies] AS [m]
+INNER JOIN [Genres] AS [g] ON [m].[GenreId] = [g].[Id]

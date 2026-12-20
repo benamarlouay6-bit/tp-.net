@@ -47,6 +47,84 @@ public class MovieService(
         return Sort(query, sortOrder);
     }
 
+    // ---------- I.5 ----------
+
+    // 5. Projection : seules les données utiles à la vue sortent de la base.
+    public Task<List<MovieListItemVm>> GetMovieListAsync()
+        => movies.Query().AsNoTracking()
+            .OrderBy(movie => movie.Name)
+            .Select(movie => new MovieListItemVm(movie.Name, movie.Genre!.Name, movie.IsAvailable))
+            .ToListAsync();
+
+    // 6. Nombre de films par genre (GroupBy traduit en GROUP BY SQL), puis fusion avec
+    //    la liste complète des genres pour inclure ceux qui n'ont aucun film (0).
+    public async Task<List<GenreCountVm>> GetMovieCountByGenreAsync()
+    {
+        var counts = await movies.Query()
+            .GroupBy(movie => movie.GenreId)
+            .Select(group => new { GenreId = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(entry => entry.GenreId, entry => entry.Count);
+
+        var allGenres = await genres.Query().AsNoTracking()
+            .Select(genre => new { genre.Id, genre.Name })
+            .ToListAsync();
+
+        return allGenres
+            .Select(genre => new GenreCountVm(genre.Id, genre.Name, counts.GetValueOrDefault(genre.Id)))
+            .OrderByDescending(entry => entry.MovieCount)
+            .ThenBy(entry => entry.GenreName)
+            .ToList();
+    }
+
+    // 7. Filtres optionnels composés dynamiquement sur un IQueryable (exécution différée).
+    public Task<List<MovieListItemVm>> SearchAsync(string? keyword, int? genreId, bool onlyAvailable)
+    {
+        IQueryable<Movie> query = movies.Query().AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            var term = keyword.Trim().ToLower();
+            query = query.Where(movie => movie.Name.ToLower().Contains(term)); // insensible à la casse
+        }
+        if (genreId is not null)
+            query = query.Where(movie => movie.GenreId == genreId);
+        if (onlyAvailable)
+            query = query.Where(movie => movie.IsAvailable);
+
+        return query
+            .OrderBy(movie => movie.Name)
+            .Select(movie => new MovieListItemVm(movie.Name, movie.Genre!.Name, movie.IsAvailable))
+            .ToListAsync();
+    }
+
+    // 8. Un genre est supprimable s'il ne contient aucun film.
+    public async Task<bool> CanDeleteGenreAsync(int genreId)
+    {
+        // Any : existe-t-il un film de ce genre ?
+        var hasMovies = await movies.Query().AnyAsync(movie => movie.GenreId == genreId);
+        // All : équivalent logique, tous les films sont d'un autre genre.
+        var allOtherGenre = await movies.Query().AllAsync(movie => movie.GenreId != genreId);
+        return !hasMovies && allOtherGenre;
+    }
+
+    // SQL de la requête n°4 : version différée (Where/OrderBy/Skip/Take traduits en SQL)
+    // vs version avec ToList() trop tôt (tout le catalogue est chargé, le reste en mémoire).
+    public SqlComparisonVm GetAvailableByGenreSql(int genreId, string sortOrder, int page, int pageSize)
+    {
+        var deferred = BuildAvailableByGenreQuery(genreId, sortOrder)
+            .Skip((page - 1) * pageSize).Take(pageSize);
+
+        // Version volontairement mauvaise : la requête est exécutée dès ToList().
+        var prematureSource = movies.Query().AsNoTracking().Include(movie => movie.Genre);
+        _ = prematureSource.ToList()                       // <-- exécution immédiate (SELECT de tout le catalogue)
+            .Where(movie => movie.IsAvailable && movie.GenreId == genreId)
+            .OrderBy(movie => movie.Name)
+            .Skip((page - 1) * pageSize).Take(pageSize)    // LINQ to Objects, en mémoire
+            .ToList();
+
+        return new SqlComparisonVm(deferred.ToQueryString(), prematureSource.ToQueryString());
+    }
+
     // ---------- Catalogue ----------
 
     public async Task<PagedResult<Movie>> GetPagedAsync(string sortOrder, int page, int pageSize)

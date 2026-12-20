@@ -13,7 +13,7 @@ namespace tp2.Controllers;
 public class MovieController(
     IMovieService movieService,
     ICustomerService customerService,
-    RentalService rentalService,
+    IRentalService rentalService,
     IReviewRepository reviews) : Controller
 {
     public async Task<IActionResult> Index(string sortOrder = "id", int page = 1, int pageSize = 5)

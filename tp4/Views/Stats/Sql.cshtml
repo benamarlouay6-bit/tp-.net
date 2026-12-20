@@ -1,0 +1,9 @@
+@model tp2.ViewModels.SqlComparisonVm
+@{
+    ViewData["Title"] = "SQL généré";
+}
+<h1>Requête n°4 : SQL généré par ToQueryString()</h1>
+<h2>Exécution différée (Where / OrderBy / Skip / Take traduits)</h2>
+<pre id="deferred-sql" class="bg-light p-2">@Model.DeferredSql</pre>
+<h2>ToList() placé trop tôt (tout le reste est fait en mémoire)</h2>
+<pre id="premature-sql" class="bg-light p-2">@Model.PrematureToListSql</pre>

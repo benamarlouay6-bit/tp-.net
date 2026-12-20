@@ -1,0 +1,43 @@
+@using tp2.ViewModels
+@{
+    ViewData["Title"] = "Statistiques LINQ";
+    var movieList = (List<MovieListItemVm>)ViewBag.MovieList;
+    var countByGenre = (List<GenreCountVm>)ViewBag.CountByGenre;
+    var search = (List<MovieListItemVm>)ViewBag.Search;
+    var canDelete = (List<(string Genre, bool CanDelete)>)ViewBag.CanDelete;
+    var lastRentals = (List<Rental>)ViewBag.LastRentals;
+    var mostRented = (List<MovieRentalCountVm>)ViewBag.MostRented;
+    var neverRented = (List<MovieListItemVm>)ViewBag.NeverRented;
+}
+
+<h1>Requêtes LINQ avancées</h1>
+<p><a asp-action="Sql">Voir le SQL généré de la requête n°4</a></p>
+
+<h2>5. Liste projetée (MovieListItemVm)</h2>
+<ul>@foreach (var m in movieList) { <li>@m.Name — @m.GenreName — @(m.IsAvailable ? "disponible" : "indisponible")</li> }</ul>
+
+<h2>6. Nombre de films par genre</h2>
+<ul>@foreach (var g in countByGenre) { <li>@g.GenreName : @g.MovieCount</li> }</ul>
+
+<h2>7. Recherche</h2>
+<form method="get" class="d-flex gap-2 mb-2">
+    <input name="keyword" value="@ViewBag.Keyword" placeholder="mot-clé" class="form-control w-auto" />
+    <label><input type="checkbox" name="onlyAvailable" value="true" /> disponibles</label>
+    <button class="btn btn-sm btn-primary">Chercher</button>
+</form>
+<ul>@foreach (var m in search) { <li>@m.Name (@m.GenreName)</li> }</ul>
+
+<h2>8. Genres supprimables</h2>
+<ul>@foreach (var c in canDelete) { <li>@c.Genre : @(c.CanDelete ? "oui" : "non")</li> }</ul>
+
+<h2>9. 3 dernières locations du client @ViewBag.CustomerId</h2>
+<ul>@foreach (var r in lastRentals) { <li>Location #@r.Id — film @r.MovieId — @r.RentedAt</li> }</ul>
+
+<h2>10. Films les plus loués</h2>
+<ul>@foreach (var m in mostRented) { <li>@m.Title : @m.RentalCount location(s)</li> }</ul>
+
+<h2>11. Films jamais loués</h2>
+<ul>@foreach (var m in neverRented) { <li>@m.Name</li> }</ul>
+
+<h2>12. Moyenne de locations par client</h2>
+<p>@(((double)ViewBag.Average).ToString("0.00"))</p>
