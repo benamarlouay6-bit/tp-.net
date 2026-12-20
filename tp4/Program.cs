@@ -12,6 +12,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<RentalService>();
 builder.Services.AddScoped<RentalRepository>();
 builder.Services.AddScoped<MovieReviewRepository>();
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddDbContext<CatalogDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -29,6 +31,7 @@ builder.Services.AddSingleton<IMongoCollection<MovieReview>>(services =>
         .GetCollection<MovieReview>("movieReviews"));
 
 var app = builder.Build();
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
