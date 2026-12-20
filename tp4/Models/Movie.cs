@@ -11,4 +11,9 @@ public class Movie
     public int GenreId { get; set; }
     public Genre? Genre { get; set; }
     public bool IsAvailable { get; set; } = true;
+
+    // Q10 : jeton de concurrence optimiste (rowversion SQL Server). EF ajoute
+    // « WHERE RowVersion = @original » à chaque UPDATE ; 0 ligne modifiée => DbUpdateConcurrencyException.
+    [Timestamp]
+    public byte[] RowVersion { get; set; } = [];
 }

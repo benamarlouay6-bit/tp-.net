@@ -7,3 +7,8 @@ login sara (302, '/')
 mes locations sara: Mes locations Vous n’avez encore loué aucun film.
 sara GET /Rental/Details/4 200 Location #4 Client Client Un (#4) Film Gladiator Date 20/12/2026 20:57 Retour à mes locations
 sara GET /Rental/Details/1 200 Location #1 Client Amal Ben Salah (#1) Film Inception Date 01/12/2026 01:00 Retour à mes locations
+
+Q11 APRÈS correction :
+sara GET /Rental/Details/4 -> 404
+sara GET /Rental/Details/1 -> 404
+client1 (propriétaire) GET /Rental/Details/4 -> 200 Location #4 Client Client Un (#4) Film Gladiator Date 20/12/2026 20:57 Retour à mes locations

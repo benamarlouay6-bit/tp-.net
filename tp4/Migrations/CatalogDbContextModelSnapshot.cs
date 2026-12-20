@@ -79,6 +79,12 @@ namespace tp2.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GenreId");
@@ -91,21 +97,24 @@ namespace tp2.Migrations
                             Id = 1,
                             GenreId = 4,
                             IsAvailable = true,
-                            Name = "Inception"
+                            Name = "Inception",
+                            RowVersion = new byte[0]
                         },
                         new
                         {
                             Id = 2,
                             GenreId = 1,
                             IsAvailable = true,
-                            Name = "Gladiator"
+                            Name = "Gladiator",
+                            RowVersion = new byte[0]
                         },
                         new
                         {
                             Id = 3,
                             GenreId = 4,
                             IsAvailable = true,
-                            Name = "Interstellar"
+                            Name = "Interstellar",
+                            RowVersion = new byte[0]
                         });
                 });
 

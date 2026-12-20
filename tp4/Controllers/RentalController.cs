@@ -51,7 +51,10 @@ public class RentalController(
     // Q11 : détails d'une location.
     public async Task<IActionResult> Details(int id)
     {
-        var rental = await rentalService.GetRentalDetailsAsync(id);
+        var customerId = await GetCurrentCustomerIdAsync();
+        if (customerId is null)
+            return Challenge();
+        var rental = await rentalService.GetRentalDetailsAsync(id, customerId.Value);
         return rental is null ? NotFound() : View(rental);
     }
 

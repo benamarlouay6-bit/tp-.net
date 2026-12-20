@@ -51,12 +51,14 @@ public class RentalService(
         return RentOutcome.Success;
     }
 
-    // Q11 — VERSION VULNÉRABLE (IDOR) : aucune vérification du propriétaire.
-    public async Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId)
+    // Q11 — contrôle de propriété côté service (correction de l'IDOR) : la location
+    // n'est renvoyée que si elle appartient au client courant. Sinon null => 404,
+    // ce qui ne révèle même pas l'existence de la location.
+    public async Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId, int currentCustomerId)
     {
         var rental = await rentals.Query().AsNoTracking()
             .Include(r => r.Customer)
-            .SingleOrDefaultAsync(r => r.Id == rentalId);
+            .SingleOrDefaultAsync(r => r.Id == rentalId && r.CustomerId == currentCustomerId);
         if (rental is null)
             return null;
         var title = await movies.Query().Where(m => m.Id == rental.MovieId).Select(m => m.Name).SingleOrDefaultAsync();

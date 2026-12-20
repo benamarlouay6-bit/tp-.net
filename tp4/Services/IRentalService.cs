@@ -7,7 +7,7 @@ public interface IRentalService
 {
     // II.5 — louer un film
     Task<RentOutcome> RentAsync(int movieId, int customerId);
-    Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId);
+    Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId, int currentCustomerId);
 
     // I.6 — service qui traverse deux contextes
     Task<List<RentalHistoryItemVm>> GetRentalHistoryAsync(int customerId);
